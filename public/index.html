@@ -150,9 +150,35 @@
   .fx-orn svg { width: 100%; height: auto; display: block; overflow: visible; }
   .fx-flash { position: absolute; left: 50%; top: 50%; width: 120vmin; height: 120vmin; margin: -60vmin 0 0 -60vmin; border-radius: 50%; opacity: 0;
     background: radial-gradient(circle, #fff 0%, rgba(255,240,246,.95) 18%, rgba(255,200,222,.5) 40%, rgba(255,200,222,0) 66%); }
+
+  /* ingresso con password */
+  #gate { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 24px; background: #D46A8E; }
+  #gate[hidden] { display: none; }
+  .g-card { width: 100%; max-width: 380px; background: #fff; border-radius: 28px; padding: 32px 24px 24px; text-align: center; box-shadow: 0 24px 60px rgba(120,20,60,.28); }
+  .g-card img { width: 64px; height: auto; display: block; margin: 0 auto 14px; }
+  .g-card h2 { font-family: "Unbounded", sans-serif; font-weight: 700; font-size: 22px; line-height: 1.12; letter-spacing: -.04em; color: #5B2245; margin: 0; }
+  .g-card .g-sub { margin: 10px 0 20px; font-size: 15px; font-style: italic; color: #C96A85; }
+  .g-card input { width: 100%; box-sizing: border-box; padding: 15px 18px; border-radius: 999px; border: 1.5px solid #F2C2D3; font: 500 16px "Outfit", sans-serif; text-align: center; color: #5B2245; outline: none; }
+  .g-card input:focus { border-color: #C96A85; }
+  .g-card button { margin-top: 12px; width: 100%; padding: 15px; border: 0; border-radius: 999px; background: #C9557E; color: #fff; font: 600 16px "Outfit", sans-serif; cursor: pointer; }
+  .g-card button:disabled { opacity: .6; }
+  .g-err { min-height: 20px; margin: 10px 0 0; font-size: 14px; color: #C2456F; }
+  .g-help { margin: 12px 0 0; padding-top: 16px; border-top: 1px solid #F6D9E4; font-size: 14px; line-height: 1.45; color: #5B2245; }
+  .g-help a { color: #C9557E; font-weight: 600; }
 </style>
 </head>
 <body>
+<div id="gate" hidden>
+  <form class="g-card" id="gateForm">
+    <img src="logo-gua.png" alt="GUA">
+    <h2>Il calendario dell'Avvento GUA</h2>
+    <p class="g-sub">Inserisci la password che hai ricevuto con l'acquisto</p>
+    <input id="gatePass" type="password" placeholder="Password" autocomplete="current-password" autocapitalize="none">
+    <button type="submit" id="gateBtn">Entra</button>
+    <p class="g-err" id="gateErr"></p>
+    <p class="g-help">Hai acquistato il calendario ma non hai la password?<br><a href="mailto:glowupacademy.marina@gmail.com?subject=Password%20calendario%20dell'Avvento%20GUA&body=Ciao%2C%20ho%20acquistato%20il%20calendario%20dell'Avvento%20GUA%20ma%20non%20ho%20la%20password.%0A%0ANome%20e%20cognome%3A%0AEmail%20usata%20per%20l'acquisto%3A">Scrivici una mail qui</a></p>
+  </form>
+</div>
 <div class="wrap">
   <header>
     <div class="top"><img class="logo" src="logo-gua-bianco.png" alt="GUA Glow Up Academy"></div>
@@ -186,6 +212,32 @@ try { adminKey = localStorage.getItem("gua_admin_key"); } catch (e) {}
 const PREVIEW = params.has("anteprima") && !!adminKey;
 if (PREVIEW) document.body.classList.add("preview");
 
+// password delle ragazze (resta salvata sul telefono)
+let memberPass = "";
+try { memberPass = localStorage.getItem("gua_pass") || ""; } catch (e) {}
+function apiHeaders() {
+  const h = {};
+  if (PREVIEW) h["x-admin-key"] = adminKey;
+  if (memberPass) h["x-pass"] = memberPass;
+  return h;
+}
+function showGate(msg) {
+  document.getElementById("gate").hidden = false;
+  document.getElementById("gateErr").textContent = msg || "";
+}
+document.getElementById("gateForm").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const v = document.getElementById("gatePass").value.trim();
+  if (!v) return;
+  const btn = document.getElementById("gateBtn");
+  btn.disabled = true;
+  memberPass = v;
+  const ok = await load();
+  btn.disabled = false;
+  if (ok) { try { localStorage.setItem("gua_pass", v); } catch (e) {} }
+  else showGate("Password non corretta, riprova");
+});
+
 let state = { days: [], offset: 0 };
 const now = () => Date.now() + state.offset;
 const LOCK = '<svg viewBox="0 0 10 10" aria-hidden="true"><rect x="1.6" y="4.4" width="6.8" height="4.8" rx="1.2" fill="currentColor"/><path d="M3.1 4.5V3.3a1.9 1.9 0 0 1 3.8 0v1.2" fill="none" stroke="currentColor" stroke-width="1.1"/></svg>';
@@ -195,7 +247,13 @@ function il(d) { return d === 1 ? "il 1°" : (d === 8 || d === 11) ? "l'" + d : 
 
 async function load() {
   try {
-    const res = await fetch("/api/days", { headers: PREVIEW ? { "x-admin-key": adminKey } : {}, cache: "no-store" });
+    const res = await fetch("/api/days", { headers: apiHeaders(), cache: "no-store" });
+    if (res.status === 401) {
+      if (memberPass) { memberPass = ""; try { localStorage.removeItem("gua_pass"); } catch (e) {} }
+      showGate();
+      return false;
+    }
+    document.getElementById("gate").hidden = true;
     const data = await res.json();
     state.offset = data.now - Date.now();
     state.days = data.days;
@@ -203,8 +261,10 @@ async function load() {
     if (data.notice) { document.getElementById("spoilerText").textContent = data.notice.replace(/^piccolo spoiler:?\s*/i, ""); sp.hidden = false; }
     else sp.hidden = true;
     render();
+    return true;
   } catch (e) {
     document.getElementById("countLabel").textContent = "Connessione assente, riprova tra poco";
+    return true;
   }
 }
 
@@ -429,7 +489,7 @@ async function loadFile(day, it, body) {
   try {
     const parts = [];
     for (let i = 0; i < it.file.parts; i++) {
-      const res = await fetch(`/api/file?day=${day}&f=${encodeURIComponent(it.file.uploadId)}&part=${i}`, { headers: PREVIEW ? { "x-admin-key": adminKey } : {} });
+      const res = await fetch(`/api/file?day=${day}&f=${encodeURIComponent(it.file.uploadId)}&part=${i}`, { headers: apiHeaders() });
       if (!res.ok) throw new Error();
       parts.push(await res.blob());
       bar.style.width = Math.round((i + 1) / it.file.parts * 100) + "%";

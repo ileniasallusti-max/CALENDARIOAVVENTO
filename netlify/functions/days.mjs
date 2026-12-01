@@ -1,10 +1,12 @@
-import { YEAR, unlockAt, isUnlocked, isAdmin, json, getDay, getSettings } from "../lib/shared.mjs";
+import { YEAR, unlockAt, isUnlocked, isAdmin, isMember, json, getDay, getSettings } from "../lib/shared.mjs";
 import { PLAN } from "../lib/plan.mjs";
 
 // Elenco delle 25 palline. Il contenuto viene mandato solo se la pallina è già aperta
 // (o se chi chiede è la proprietaria con la password).
 export default async (req) => {
   const admin = isAdmin(req);
+  // senza la password giusta non si vede niente
+  if (!isMember(req)) return json({ needPass: true, now: Date.now() }, 401);
   const now = Date.now();
   const days = [];
   for (let d = 1; d <= 25; d++) {

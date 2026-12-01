@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { getStore } from "@netlify/blobs";
 
 // Anno del calendario (si può cambiare da Netlify con la variabile ADVENT_YEAR)
@@ -40,6 +41,20 @@ export function isAdmin(req) {
   if (!pass) return false;
   const key = req.headers.get("x-admin-key") || "";
   return safeEqual(key, pass);
+}
+
+// Password delle ragazze per entrare nel calendario.
+// Qui c'è solo l'impronta (SHA-256) della password in minuscolo, non la password vera.
+// Per cambiarla senza toccare il codice: variabile CALENDAR_PASSWORD su Netlify.
+const MEMBER_HASH = "80fc774e1b6fe6f3608ba5af7a279fb7a2f69ff7f10b2fb7c1d2b9134710dd2d";
+
+export function isMember(req) {
+  if (isAdmin(req)) return true;
+  const typed = (req.headers.get("x-pass") || "").trim().toLowerCase();
+  if (!typed) return false;
+  const env = (process.env.CALENDAR_PASSWORD || "").trim().toLowerCase();
+  if (env) return safeEqual(typed, env);
+  return safeEqual(createHash("sha256").update(typed).digest("hex"), MEMBER_HASH);
 }
 
 export function validDay(d) {
