@@ -40,7 +40,7 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
   <div class="tag">Calendario dell'Avvento · 9 dicembre</div>
   <h1>Mindset<span class="it">Check</span></h1>
   <p class="lead">La tua mentalità ti sta facendo crescere o ti sta limitando? Un quiz per scoprire come il tuo modo di pensare influenza scelte, ambizioni e crescita personale, e su cosa puoi lavorare per esprimere al meglio il tuo potenziale.</p>
-  <div><span class="pill">10 domande · 3 minuti</span></div>
+  <div><span class="pill">15 domande · 5 aree · risultato personalizzato</span></div>
   <button class="btn" id="go">Inizia il quiz</button>
 </section>
 
@@ -71,17 +71,23 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #result .top{justify-content:center}
 .k{font-size:14px;color:var(--pink);font-weight:600;text-align:center;margin-bottom:10px}
 #result h2{font-size:clamp(28px,7.5vw,38px);text-align:center;margin-bottom:22px}
-.mix{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:22px}
-.mix div{background:#fff;border-radius:16px;padding:12px;text-align:center;font-size:13px;color:var(--soft)}
-.mix strong{display:block;font-family:"Unbounded",sans-serif;font-size:22px;color:var(--pink)}
 .card{background:#fff;border-radius:22px;padding:24px 22px;margin-bottom:16px}
 .card p{margin:0 0 12px}
 .card h3{font-size:17px;margin:6px 0 12px}
+.card h4{font-size:15.5px;margin:14px 0 8px}
 .card ul{list-style:none;margin:0;padding:0}
 .card li{padding-left:26px;position:relative;margin-bottom:10px}
 .card li::before{content:"♡";position:absolute;left:0;color:var(--pink)}
+.areas .row{margin-bottom:14px}
+.areas .lab{display:flex;justify-content:space-between;gap:10px;font-size:15px;font-weight:500;margin-bottom:6px}
+.areas .lab span:last-child{color:var(--soft);font-weight:400}
+.meter{height:10px;background:var(--ps);border-radius:9px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--pink);border-radius:9px}
+.sec{font-family:"Unbounded",sans-serif;font-weight:600;font-size:20px;letter-spacing:-.02em;margin:30px 0 14px;text-align:center}
+.badge{display:inline-block;font-size:13px;font-weight:600;color:var(--pink);background:var(--ps);border-radius:99px;padding:4px 12px;margin-bottom:10px}
+.day{display:flex;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.day b{flex:none;width:68px;font-family:"Unbounded",sans-serif;font-size:12.5px;color:var(--pink);padding-top:3px}
 .write label{display:block;font-weight:600;margin:14px 0 6px;font-size:15.5px}
-.write label:first-of-type{margin-top:0}
 .write textarea{width:100%;font:16px/1.5 "Outfit",sans-serif;color:var(--ink);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg);resize:vertical;min-height:64px}
 .write textarea:focus{outline:none;border-color:var(--pink)}
 .note{font-size:13px;color:var(--soft);margin-top:10px}
@@ -89,10 +95,17 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 </style>
 <section class="screen" id="result">
   <div class="top"><img class="logo" src="logo-gua-prugna.png" alt="GUA"></div>
-  <div class="k" id="rk"></div>
+  <div class="k">Il tuo risultato</div>
   <h2 id="rt"></h2>
-  <div class="mix" id="mix"></div>
   <div class="card" id="rbody"></div>
+  <div class="sec">Le tue 5 <span class="it">aree</span></div>
+  <div class="card areas" id="areas"></div>
+  <div class="sec">Il tuo punto di <span class="it">forza</span></div>
+  <div class="card" id="strong"></div>
+  <div class="sec">Su cosa <span class="it">lavorare</span></div>
+  <div id="work"></div>
+  <div class="sec">Il tuo piano di <span class="it">7 giorni</span></div>
+  <div class="card" id="plan"></div>
   <div class="card write">
     <h3>Ora tocca a <span class="it">te</span></h3>
     <label for="w1">Il pensiero che più spesso mi limita è…</label><textarea id="w1"></textarea>
@@ -103,26 +116,59 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
   <button class="btn ghost" id="again">Rifai il quiz</button>
   <div class="foot">Glow Up Academy</div>
 </section>
+
 </div>
 
 <script>
 {
-const Q=[
-["Ti propongono una cosa nuova che non hai mai fatto. La tua prima reazione?",["Mi incuriosisce: anche se non so farla, posso imparare.","Ci penso un po', poi magari ci provo se qualcuno viene con me.","Penso subito \"non fa per me\" e trovo un motivo per dire no."]],
-["Ricevi una critica su qualcosa a cui tieni.",["Ci resto male, poi cerco cosa posso usare per migliorare.","Ci rimugino per giorni, anche se in parte aveva ragione.","La prendo come una conferma che non sono abbastanza."]],
-["Un'amica raggiunge un obiettivo che vorresti anche tu.",["Mi ispira: se ce l'ha fatta lei, posso capire come fare anch'io.","Sono felice per lei, ma sotto sotto mi sento indietro.","Penso che lei abbia avuto più fortuna o più possibilità di me."]],
-["Quando sbagli qualcosa, la frase che ti dici più spesso è…",["\"Ok, cosa mi ha insegnato questa cosa?\"","\"Potevo fare meglio\", e me lo ripeto a lungo.","\"Lo sapevo, sono sempre la solita.\""]],
-["Hai un obiettivo grande in testa. Cosa succede di solito?",["Lo spezzo in piccoli passi e inizio, anche in modo imperfetto.","Parto carica, poi alla prima difficoltà rallento.","Aspetto il momento giusto, che spesso non arriva mai."]],
-["Come vivi la parola \"fallimento\"?",["Fa parte del percorso: chi prova, ogni tanto sbaglia.","Mi spaventa, quindi a volte evito di espormi troppo.","Mi blocca: preferisco non provare piuttosto che fallire."]],
-["Quando pensi alle tue capacità, credi che…",["Si possano allenare, come un muscolo.","In alcune cose sì, in altre \"sono fatta così\".","Siano più o meno quelle: o sei portata o non lo sei."]],
-["Una giornata va storta già dal mattino.",["Mi fermo un attimo e provo a recuperare quello che posso.","Trascino il malumore ma porto a casa il minimo.","Ormai è andata, la considero persa."]],
-["Quanto spesso ti paragoni alle altre, anche sui social?",["Raramente: mi confronto soprattutto con la me di ieri.","Abbastanza spesso, e certi giorni mi pesa.","Quasi sempre, e di solito ne esco sentendomi peggio."]],
-["Se pensi alla te tra un anno, cosa senti?",["Entusiasmo: so cosa voglio costruire e ci sto lavorando.","Speranza, ma non ho ancora chiaro da dove partire.","Un po' di ansia: ho paura che sarà tutto uguale."]]
+const AR=[
+{n:"Errori e fallimento",
+ s:"Quando qualcosa va storto non ti definisce: lo usi per capire cosa cambiare. È una qualità rara, perché ti permette di provare cose nuove senza aspettare di essere sicura al cento per cento.",
+ m:"Gli errori per te pesano molto più di quanto dovrebbero. Una critica o uno sbaglio non restano un fatto, diventano un giudizio su chi sei. Per proteggerti finisci per esporti meno, e così perdi proprio le occasioni che ti farebbero crescere.",
+ e:["Dopo ogni errore scrivi tre righe: cosa è successo, cosa ho imparato, cosa farò diversamente la prossima volta. Niente giudizi, solo fatti.","Quando ricevi una critica aspetta 24 ore prima di decidere cosa farne. Poi chiediti: che parte di questa frase mi è utile?","Racconta a una persona di cui ti fidi un errore che hai fatto di recente. Ti accorgerai che fuori dalla tua testa fa molta meno paura."],
+ d:["Scrivi un errore recente e cosa ti ha insegnato","Fai una cosa nuova in cui potresti sbagliare","Rileggi una critica ricevuta e trova la parte utile","Racconta un tuo errore a qualcuno, con leggerezza"]},
+{n:"Confronto con le altre",
+ s:"Riesci a guardare le altre senza sentirti meno. Il tuo metro di paragone è la te di ieri, ed è il modo più sano per crescere senza perdere energia.",
+ m:"Il confronto ti toglie energia. Guardi i risultati delle altre e li metti accanto al tuo percorso, che conosci in ogni sua fatica, mentre di loro vedi solo il momento migliore. È un paragone che perdi in partenza, e non perché vali meno.",
+ e:["Per una settimana togli o silenzia i profili che ti fanno sentire indietro. Nota come cambia il tuo umore la sera.","Ogni volta che senti invidia, trasformala in una domanda: cosa mi sta dicendo che desidero? Scrivilo come obiettivo tuo.","Fai una lista di cinque cose che oggi sai fare e un anno fa no. È il confronto con la te di prima, l'unico che conta."],
+ d:["Silenzia tre profili che ti fanno sentire indietro","Scrivi cinque cose che sai fare oggi e un anno fa no","Trasforma un'invidia in un tuo obiettivo concreto","Passa un'ora senza social e nota come ti senti"]},
+{n:"Fiducia nelle tue capacità",
+ s:"Credi che le capacità si allenino, e questo ti rende libera di imparare. Non hai bisogno di essere già brava in qualcosa per iniziarla.",
+ m:"Tendi a pensare che o sei portata o non lo sei. Così, davanti a qualcosa di nuovo, la risposta arriva prima ancora di provare. E quando qualcuno riconosce il tuo valore, fai fatica a crederci.",
+ e:["Scegli una cosa che pensi di non saper fare e dedicale venti minuti al giorno per una settimana. Annota i piccoli progressi.","Quando ricevi un complimento rispondi solo grazie, senza aggiungere ma o niente di che.","Scrivi tre momenti della tua vita in cui ce l'hai fatta anche se non ci credevi. Tienili dove li vedi."],
+ d:["Dedica 20 minuti a una cosa che pensi di non saper fare","Accetta un complimento dicendo solo grazie","Scrivi tre volte in cui ce l'hai fatta senza crederci","Aggiungi \"per ora\" a ogni \"non sono capace\""]},
+{n:"Obiettivi e azione",
+ s:"Sai trasformare i desideri in passi concreti. Inizi anche quando non è perfetto, ed è proprio questo che ti fa andare avanti.",
+ m:"Hai desideri chiari, ma il passaggio all'azione si inceppa. Aspetti il momento giusto o di sentirti pronta, e nel frattempo le settimane passano. Non manca la voglia: manca un primo passo abbastanza piccolo da non fare paura.",
+ e:["Scegli un solo obiettivo per questo mese. Uno. Scrivilo in una frase e mettilo come sfondo del telefono.","Dividilo in passi da massimo quindici minuti e fai il primo oggi, anche in modo imperfetto.","Ogni domenica scrivi tre azioni per la settimana e la domenica dopo segna cosa hai fatto, senza giudicarti."],
+ d:["Scegli un solo obiettivo per il mese e scrivilo","Fai il primo passo da 15 minuti, anche imperfetto","Fai una cosa che rimandi da settimane","Pianifica tre azioni per la settimana prossima"]},
+{n:"Dialogo interiore",
+ s:"Il modo in cui ti parli è gentile e realistico. Questa è la base di tutto il resto, perché nei momenti difficili ti sostieni invece di affossarti.",
+ m:"La voce nella tua testa è spesso più dura di quella di chiunque altro. Ti dice cose che non diresti mai a un'amica, e piano piano finisci per crederci. Cambiare questa voce non vuol dire mentirsi, ma imparare a parlarsi in modo giusto.",
+ e:["Per tre giorni annota le frasi negative che ti dici. Accanto scrivi come le diresti a un'amica nella stessa situazione.","Quando una giornata va storta, chiediti: cosa posso salvare di oggi? Anche una sola cosa basta.","Scegli una frase gentile per te e ripetila ogni mattina davanti allo specchio, anche se all'inizio ti sembra strano."],
+ d:["Annota le frasi dure che ti dici oggi","Riscrivi quelle frasi come le diresti a un'amica","Ripeti una frase gentile allo specchio stamattina","Salva una cosa bella da una giornata storta"]}
 ];
-const R=[
-{t:'Mentalità di <span class="it">crescita</span>',p:"Per te le difficoltà sono informazioni, non sentenze. Sai che le capacità si costruiscono e non hai bisogno di essere perfetta per iniziare. È una base bellissima, e proprio per questo vale la pena proteggerla: anche chi ha una mentalità forte può scivolare nel \"devo sempre migliorare\" e dimenticarsi di riconoscere quanto ha già fatto.",l:["Ogni sera scrivi una cosa che hai fatto bene, senza aggiungere \"però\".","Alza un po' l'asticella: qual è l'obiettivo che non hai ancora il coraggio di dire ad alta voce?","Concediti il riposo senza sentirti in colpa: anche fermarsi fa parte della crescita."]},
-{t:'Mentalità in <span class="it">trasformazione</span>',p:"Sai già che puoi crescere, e in tante cose lo stai facendo. Il punto è che, quando arriva una critica, un errore o un confronto, la voce che ti frena prende ancora molto spazio. Non è un difetto: è il segnale che stai uscendo dalla zona di comfort, e lì è normale che ci sia un po' di rumore.",l:["Quando ti senti dire \"sono fatta così\", aggiungi \"per ora\" alla fine della frase.","Scegli un solo obiettivo per questo mese e decidi il primo passo, piccolissimo.","Riduci per una settimana i profili che ti fanno sentire indietro e nota come cambia l'umore."]},
-{t:'Mentalità che ti <span class="it">protegge</span>, ma ti limita',p:"Probabilmente in passato non provarci ti ha evitato delusioni, e la tua mente ha imparato a proteggerti così. Il problema è che quella stessa protezione oggi ti tiene ferma, e ti fa credere che certe cose non siano per te. Non lo sono \"ancora\", ed è una differenza enorme. Non devi cambiare tutto insieme: basta iniziare a dubitare di qualcuno dei pensieri che ti ripeti.",l:["Per tre giorni annota le frasi negative che ti dici e accanto scrivi come le diresti a un'amica.","Fai ogni giorno una cosa piccola che ti mette un po' a disagio: una domanda, un messaggio, un \"sì\".","Ricorda un momento in cui ce l'hai fatta anche se non ci credevi: tienilo come prova."]}
+const Q=[
+[0,"Ricevi una critica su qualcosa a cui tieni.",["Ci resto male, poi cerco cosa posso usare per migliorare.","Ci rimugino per giorni, anche se in parte aveva ragione.","La prendo come una conferma che non sono abbastanza."]],
+[2,"Ti propongono una cosa nuova che non hai mai fatto. La tua prima reazione?",["Mi incuriosisce: anche se non so farla, posso imparare.","Ci penso un po', poi magari ci provo se qualcuno viene con me.","Penso subito \"non fa per me\" e trovo un motivo per dire no."]],
+[1,"Un'amica raggiunge un obiettivo che vorresti anche tu.",["Mi ispira: se ce l'ha fatta lei, posso capire come fare anch'io.","Sono felice per lei, ma sotto sotto mi sento indietro.","Penso che lei abbia avuto più fortuna o più possibilità di me."]],
+[3,"Hai un obiettivo grande in testa. Cosa succede di solito?",["Lo spezzo in piccoli passi e inizio, anche in modo imperfetto.","Parto carica, poi alla prima difficoltà rallento.","Aspetto il momento giusto, che spesso non arriva mai."]],
+[4,"Ti guardi allo specchio dopo una giornata pesante. La voce nella tua testa…",["È gentile: \"hai fatto quello che potevi\".","Fa l'elenco di tutto quello che non è andato.","È dura, mi dice cose che non direi mai a un'amica."]],
+[0,"Quando sbagli qualcosa, la frase che ti dici più spesso è…",["\"Ok, cosa mi ha insegnato questa cosa?\"","\"Potevo fare meglio\", e me lo ripeto a lungo.","\"Lo sapevo, sono sempre la solita.\""]],
+[2,"Ti fanno un complimento sul tuo lavoro o su di te.",["Ringrazio e me lo prendo.","Minimizzo: \"ma dai, niente di che\".","Penso che lo dicano solo per gentilezza."]],
+[1,"Scorri i social e vedi una ragazza con la vita che vorresti.",["La salvo come ispirazione e mi chiedo cosa posso prendere per me.","Mi viene voglia di fare di più, ma anche un po' di malessere.","Chiudo l'app sentendomi meno di lei."]],
+[3,"Una cosa è importante per te ma ti spaventa. Tendi a…",["Farla anche con la paura.","Rimandarla finché non mi sento pronta.","Convincermi che in fondo non mi interessa davvero."]],
+[4,"Una giornata va storta già dal mattino.",["Mi fermo un attimo e provo a recuperare quello che posso.","Trascino il malumore ma porto a casa il minimo.","Ormai è andata, la considero persa."]],
+[0,"Come vivi la parola \"fallimento\"?",["Fa parte del percorso: chi prova, ogni tanto sbaglia.","Mi spaventa, quindi a volte evito di espormi troppo.","Mi blocca: preferisco non provare piuttosto che fallire."]],
+[2,"Quando pensi alle tue capacità, credi che…",["Si possano allenare, come un muscolo.","In alcune cose sì, in altre \"sono fatta così\".","Siano più o meno quelle: o sei portata o non lo sei."]],
+[1,"Quanto spesso ti paragoni alle altre?",["Raramente: mi confronto soprattutto con la me di ieri.","Abbastanza spesso, e certi giorni mi pesa.","Quasi sempre, e di solito ne esco sentendomi peggio."]],
+[4,"Se pensi a un tuo difetto…",["Lo vedo come una parte di me su cui posso lavorare.","Cerco di nasconderlo il più possibile.","Lo vedo come la prova che non valgo abbastanza."]],
+[3,"Se pensi alla te tra un anno, cosa senti?",["Entusiasmo: so cosa voglio costruire e ci sto lavorando.","Speranza, ma non ho ancora chiaro da dove partire.","Un po' di ansia: ho paura che sarà tutto uguale."]]
+];
+const P=[
+{t:'Mentalità di <span class="it">crescita</span>',p:"Per te le difficoltà sono informazioni, non sentenze. Sai che le capacità si costruiscono e non hai bisogno di essere perfetta per iniziare. È una base bellissima, e proprio per questo vale la pena proteggerla: anche chi ha una mentalità forte può scivolare nel \"devo sempre migliorare\" e dimenticarsi di riconoscere quanto ha già fatto. Il tuo prossimo passo è alzare l'asticella: qual è l'obiettivo che non hai ancora il coraggio di dire ad alta voce?"},
+{t:'Mentalità in <span class="it">trasformazione</span>',p:"Sai già che puoi crescere, e in tante cose lo stai facendo. Il punto è che, quando arriva una critica, un errore o un confronto, la voce che ti frena prende ancora molto spazio. Non è un difetto: è il segnale che stai uscendo dalla zona di comfort, e lì è normale che ci sia un po' di rumore. Qui sotto vedi esattamente in quali aree sei già forte e dove invece vale la pena lavorare adesso."},
+{t:'Mentalità che ti <span class="it">protegge</span>, ma ti limita',p:"Probabilmente in passato non provarci ti ha evitato delusioni, e la tua mente ha imparato a proteggerti così. Il problema è che quella stessa protezione oggi ti tiene ferma, e ti fa credere che certe cose non siano per te. Non lo sono \"ancora\", ed è una differenza enorme. Non devi cambiare tutto insieme: il piano qui sotto parte da passi piccolissimi, pensati sulle tue risposte."}
 ];
 const L="ABC",$=id=>document.getElementById(id);
 let a=[],i=0;
@@ -131,16 +177,25 @@ const render=()=>{
   $('cnt').textContent=`Domanda ${i+1} di ${Q.length}`;
   $('bar').style.width=(i/Q.length*100)+'%';
   $('back').hidden=i===0;
-  $('q').innerHTML=`<h2>${Q[i][0]}</h2><div class="opts">${Q[i][1].map((o,j)=>`<button class="opt${a[i]===j?' sel':''}" data-j="${j}"><b>${L[j]}</b><span>${o}</span></button>`).join('')}</div>`;
+  $('q').innerHTML=`<h2>${Q[i][1]}</h2><div class="opts">${Q[i][2].map((o,j)=>`<button class="opt${a[i]===j?' sel':''}" data-j="${j}"><b>${L[j]}</b><span>${o}</span></button>`).join('')}</div>`;
 };
 const result=()=>{
-  const c=[0,0,0];a.forEach(x=>c[x]++);
-  const m=Math.max(...c),win=[0,1,2].filter(k=>c[k]===m);
-  const k=win.length>1?win[win.length-1]:win[0];
-  $('rk').textContent=win.length>1?'Sei a metà strada tra due profili':'Il tuo risultato';
-  $('rt').innerHTML=R[k].t;
-  $('mix').innerHTML=c.map((n,j)=>`<div><strong>${n}</strong>risposte ${L[j]}</div>`).join('');
-  $('rbody').innerHTML=win.map(w=>`${win.length>1?`<h3>${R[w].t}</h3>`:''}<p>${R[w].p}</p><h3>Su cosa lavorare</h3><ul>${R[w].l.map(x=>`<li>${x}</li>`).join('')}</ul>`).join('<hr style="border:0;border-top:1px solid var(--line);margin:18px 0">');
+  const sc=[0,0,0,0,0],mx=[0,0,0,0,0];
+  Q.forEach((q,k)=>{sc[q[0]]+=2-a[k];mx[q[0]]+=2});
+  const pc=sc.map((v,k)=>Math.round(v/mx[k]*100));
+  const tot=Math.round(sc.reduce((x,y)=>x+y)/mx.reduce((x,y)=>x+y)*100);
+  const prof=tot>=70?0:tot>=40?1:2;
+  $('rt').innerHTML=P[prof].t;
+  $('rbody').innerHTML=`<span class="badge">Punteggio di crescita: ${tot}%</span><p>${P[prof].p}</p>`;
+  const ord=[0,1,2,3,4].sort((x,y)=>pc[x]-pc[y]);
+  $('areas').innerHTML=AR.map((r,k)=>`<div class="row"><div class="lab"><span>${r.n}</span><span>${pc[k]}%</span></div><div class="meter"><i style="width:${Math.max(pc[k],4)}%"></i></div></div>`).join('');
+  const best=ord[4];
+  $('strong').innerHTML=`<span class="badge">${AR[best].n}</span><p>${AR[best].s}</p>`;
+  const weak=ord.slice(0,2);
+  $('work').innerHTML=weak.map((w,n)=>`<div class="card"><span class="badge">${n===0?'Priorità':'Poi'} · ${AR[w].n}</span><p>${pc[w]>=70?'Anche nella tua area meno forte sei messa bene. Qui puoi passare da buono a solido. ':''}${AR[w].m}</p><h4>Cosa fare in concreto</h4><ul>${AR[w].e.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+  const A1=AR[weak[0]].d,A2=AR[weak[1]].d;
+  const days=[A1[0],A2[0],A1[1],A2[1],A1[2],A2[2],"Rileggi cosa hai fatto in questi giorni e scrivi cosa è cambiato in te"];
+  $('plan').innerHTML=`<p>Un'azione piccola al giorno, costruita sulle tue due aree da allenare.</p>`+days.map((d,k)=>`<div class="day"><b>Giorno ${k+1}</b><span>${d}</span></div>`).join('');
   show('result');
 };
 $('go').onclick=()=>{a=[];i=0;render();show('quiz')};
