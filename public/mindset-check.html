@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mindset Check GUA</title>
+<meta name="claude:search" content="Quiz interattivo Mindset Check di Glow Up Academy: dieci domande a risposta multipla su come il proprio modo di pensare influenza scelte e crescita personale. Si risponde toccando le opzioni e alla fine compare il profilo di mentalità con consigli pratici. Stile rosa chiaro con testo prugna e logo GUA.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Unbounded:wght@500;600;700&family=Lora:ital,wght@1,500&display=swap" rel="stylesheet">
+<style>
+/* VOICE tenera, da mentore · IDEA una card-quiz come le storie GUA · PICTURE la domanda stessa, grande
+   COLOUR rosa chiaro, prugna, accento #C96A85 · TYPE Unbounded titoli, Outfit testo, Lora corsivo · LAYOUT una colonna centrata */
+:root{--ink:#3D1A2B;--soft:#8B6475;--pink:#C96A85;--ps:#F7DFE6;--bg:#FBEFF3;--card:#fff;--line:#EBCBD5}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Outfit",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{font-family:"Unbounded","Outfit",sans-serif;font-weight:600;letter-spacing:-.03em;line-height:1.08;margin:0;text-wrap:balance}
+.it{font-family:"Lora",serif;font-style:italic;font-weight:500;color:var(--pink);letter-spacing:0}
+.wrap{max-width:620px;margin:0 auto;padding:28px 20px 48px;min-height:100vh;display:flex;flex-direction:column}
+.logo{display:block;height:56px;width:auto;margin:0 auto}
+.screen{display:none;flex:1;flex-direction:column}.screen.on{display:flex;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.btn{display:block;width:100%;border:0;border-radius:999px;background:var(--ink);color:#fff;font-weight:600;font-size:17px;padding:17px 24px;margin-top:22px}
+.btn:focus-visible,.opt:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+.ghost{background:transparent;color:var(--soft);border:1px solid var(--line);margin-top:12px}
+</style></head><body>
+<div class="wrap">
+
+<style>
+#start{justify-content:center;text-align:center}
+#start .logo{height:84px;margin-bottom:34px}
+.tag{font-size:13px;color:var(--pink);font-weight:600;margin-bottom:14px}
+#start h1{font-size:clamp(40px,11vw,58px)}
+#start h1 .it{display:block;font-size:1.1em;margin-top:4px}
+.lead{font-size:17px;color:var(--ink);margin:24px auto 0;max-width:460px}
+.pill{display:inline-block;margin-top:24px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 18px;font-size:14px;color:var(--soft)}
+</style>
+<section class="screen on" id="start">
+  <img class="logo" src="logo-gua-prugna.png" alt="GUA Glow Up Academy">
+  <div class="tag">Calendario dell'Avvento · 9 dicembre</div>
+  <h1>Mindset<span class="it">Check</span></h1>
+  <p class="lead">La tua mentalità ti sta facendo crescere o ti sta limitando? Un quiz per scoprire come il tuo modo di pensare influenza scelte, ambizioni e crescita personale, e su cosa puoi lavorare per esprimere al meglio il tuo potenziale.</p>
+  <div><span class="pill">10 domande · 3 minuti</span></div>
+  <button class="btn" id="go">Inizia il quiz</button>
+</section>
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.top .logo{height:34px;margin:0}
+.count{font-size:14px;color:var(--soft);font-weight:500}
+.bar{height:6px;background:var(--ps);border-radius:9px;overflow:hidden;margin-bottom:30px}
+.bar i{display:block;height:100%;width:0;background:var(--pink);border-radius:9px;transition:width .4s ease}
+#q h2{font-size:clamp(23px,6vw,30px);margin-bottom:24px}
+.opts{display:grid;gap:12px}
+.opt{display:flex;gap:14px;align-items:flex-start;text-align:left;width:100%;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:18px;padding:16px 18px;font-size:16.5px;line-height:1.45;min-height:44px;transition:border-color .2s,background .2s}
+.opt b{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--pink);color:var(--pink);display:grid;place-items:center;font-size:13px;margin-top:-1px}
+.opt.sel{border-color:var(--pink);background:var(--ps)}
+.opt.sel b{background:var(--pink);color:#fff}
+.nav{display:flex;justify-content:space-between;margin-top:auto;padding-top:24px}
+.back{background:none;border:0;color:var(--soft);font-size:15px;padding:12px 4px;min-height:44px}
+.back[hidden]{visibility:hidden;display:block}
+</style>
+<section class="screen" id="quiz">
+  <div class="top"><img class="logo" src="logo-gua-prugna.png" alt="GUA"><span class="count" id="cnt"></span></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div id="q"></div>
+  <div class="nav"><button class="back" id="back">← Indietro</button></div>
+</section>
+
+<style>
+#result .top{justify-content:center}
+.k{font-size:14px;color:var(--pink);font-weight:600;text-align:center;margin-bottom:10px}
+#result h2{font-size:clamp(28px,7.5vw,38px);text-align:center;margin-bottom:22px}
+.mix{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:22px}
+.mix div{background:#fff;border-radius:16px;padding:12px;text-align:center;font-size:13px;color:var(--soft)}
+.mix strong{display:block;font-family:"Unbounded",sans-serif;font-size:22px;color:var(--pink)}
+.card{background:#fff;border-radius:22px;padding:24px 22px;margin-bottom:16px}
+.card p{margin:0 0 12px}
+.card h3{font-size:17px;margin:6px 0 12px}
+.card ul{list-style:none;margin:0;padding:0}
+.card li{padding-left:26px;position:relative;margin-bottom:10px}
+.card li::before{content:"♡";position:absolute;left:0;color:var(--pink)}
+.write label{display:block;font-weight:600;margin:14px 0 6px;font-size:15.5px}
+.write label:first-of-type{margin-top:0}
+.write textarea{width:100%;font:16px/1.5 "Outfit",sans-serif;color:var(--ink);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg);resize:vertical;min-height:64px}
+.write textarea:focus{outline:none;border-color:var(--pink)}
+.note{font-size:13px;color:var(--soft);margin-top:10px}
+.foot{text-align:center;font-size:13px;color:var(--soft);margin-top:26px}
+</style>
+<section class="screen" id="result">
+  <div class="top"><img class="logo" src="logo-gua-prugna.png" alt="GUA"></div>
+  <div class="k" id="rk"></div>
+  <h2 id="rt"></h2>
+  <div class="mix" id="mix"></div>
+  <div class="card" id="rbody"></div>
+  <div class="card write">
+    <h3>Ora tocca a <span class="it">te</span></h3>
+    <label for="w1">Il pensiero che più spesso mi limita è…</label><textarea id="w1"></textarea>
+    <label for="w2">Da oggi voglio sostituirlo con…</label><textarea id="w2"></textarea>
+    <label for="w3">Il primo piccolo passo che faccio questa settimana è…</label><textarea id="w3"></textarea>
+    <p class="note">Quello che scrivi resta solo sul tuo telefono.</p>
+  </div>
+  <button class="btn ghost" id="again">Rifai il quiz</button>
+  <div class="foot">Glow Up Academy</div>
+</section>
+</div>
+
+<script>
+{
+const Q=[
+["Ti propongono una cosa nuova che non hai mai fatto. La tua prima reazione?",["Mi incuriosisce: anche se non so farla, posso imparare.","Ci penso un po', poi magari ci provo se qualcuno viene con me.","Penso subito \"non fa per me\" e trovo un motivo per dire no."]],
+["Ricevi una critica su qualcosa a cui tieni.",["Ci resto male, poi cerco cosa posso usare per migliorare.","Ci rimugino per giorni, anche se in parte aveva ragione.","La prendo come una conferma che non sono abbastanza."]],
+["Un'amica raggiunge un obiettivo che vorresti anche tu.",["Mi ispira: se ce l'ha fatta lei, posso capire come fare anch'io.","Sono felice per lei, ma sotto sotto mi sento indietro.","Penso che lei abbia avuto più fortuna o più possibilità di me."]],
+["Quando sbagli qualcosa, la frase che ti dici più spesso è…",["\"Ok, cosa mi ha insegnato questa cosa?\"","\"Potevo fare meglio\", e me lo ripeto a lungo.","\"Lo sapevo, sono sempre la solita.\""]],
+["Hai un obiettivo grande in testa. Cosa succede di solito?",["Lo spezzo in piccoli passi e inizio, anche in modo imperfetto.","Parto carica, poi alla prima difficoltà rallento.","Aspetto il momento giusto, che spesso non arriva mai."]],
+["Come vivi la parola \"fallimento\"?",["Fa parte del percorso: chi prova, ogni tanto sbaglia.","Mi spaventa, quindi a volte evito di espormi troppo.","Mi blocca: preferisco non provare piuttosto che fallire."]],
+["Quando pensi alle tue capacità, credi che…",["Si possano allenare, come un muscolo.","In alcune cose sì, in altre \"sono fatta così\".","Siano più o meno quelle: o sei portata o non lo sei."]],
+["Una giornata va storta già dal mattino.",["Mi fermo un attimo e provo a recuperare quello che posso.","Trascino il malumore ma porto a casa il minimo.","Ormai è andata, la considero persa."]],
+["Quanto spesso ti paragoni alle altre, anche sui social?",["Raramente: mi confronto soprattutto con la me di ieri.","Abbastanza spesso, e certi giorni mi pesa.","Quasi sempre, e di solito ne esco sentendomi peggio."]],
+["Se pensi alla te tra un anno, cosa senti?",["Entusiasmo: so cosa voglio costruire e ci sto lavorando.","Speranza, ma non ho ancora chiaro da dove partire.","Un po' di ansia: ho paura che sarà tutto uguale."]]
+];
+const R=[
+{t:'Mentalità di <span class="it">crescita</span>',p:"Per te le difficoltà sono informazioni, non sentenze. Sai che le capacità si costruiscono e non hai bisogno di essere perfetta per iniziare. È una base bellissima, e proprio per questo vale la pena proteggerla: anche chi ha una mentalità forte può scivolare nel \"devo sempre migliorare\" e dimenticarsi di riconoscere quanto ha già fatto.",l:["Ogni sera scrivi una cosa che hai fatto bene, senza aggiungere \"però\".","Alza un po' l'asticella: qual è l'obiettivo che non hai ancora il coraggio di dire ad alta voce?","Concediti il riposo senza sentirti in colpa: anche fermarsi fa parte della crescita."]},
+{t:'Mentalità in <span class="it">trasformazione</span>',p:"Sai già che puoi crescere, e in tante cose lo stai facendo. Il punto è che, quando arriva una critica, un errore o un confronto, la voce che ti frena prende ancora molto spazio. Non è un difetto: è il segnale che stai uscendo dalla zona di comfort, e lì è normale che ci sia un po' di rumore.",l:["Quando ti senti dire \"sono fatta così\", aggiungi \"per ora\" alla fine della frase.","Scegli un solo obiettivo per questo mese e decidi il primo passo, piccolissimo.","Riduci per una settimana i profili che ti fanno sentire indietro e nota come cambia l'umore."]},
+{t:'Mentalità che ti <span class="it">protegge</span>, ma ti limita',p:"Probabilmente in passato non provarci ti ha evitato delusioni, e la tua mente ha imparato a proteggerti così. Il problema è che quella stessa protezione oggi ti tiene ferma, e ti fa credere che certe cose non siano per te. Non lo sono \"ancora\", ed è una differenza enorme. Non devi cambiare tutto insieme: basta iniziare a dubitare di qualcuno dei pensieri che ti ripeti.",l:["Per tre giorni annota le frasi negative che ti dici e accanto scrivi come le diresti a un'amica.","Fai ogni giorno una cosa piccola che ti mette un po' a disagio: una domanda, un messaggio, un \"sì\".","Ricorda un momento in cui ce l'hai fatta anche se non ci credevi: tienilo come prova."]}
+];
+const L="ABC",$=id=>document.getElementById(id);
+let a=[],i=0;
+const show=id=>{document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));scrollTo(0,0)};
+const render=()=>{
+  $('cnt').textContent=`Domanda ${i+1} di ${Q.length}`;
+  $('bar').style.width=(i/Q.length*100)+'%';
+  $('back').hidden=i===0;
+  $('q').innerHTML=`<h2>${Q[i][0]}</h2><div class="opts">${Q[i][1].map((o,j)=>`<button class="opt${a[i]===j?' sel':''}" data-j="${j}"><b>${L[j]}</b><span>${o}</span></button>`).join('')}</div>`;
+};
+const result=()=>{
+  const c=[0,0,0];a.forEach(x=>c[x]++);
+  const m=Math.max(...c),win=[0,1,2].filter(k=>c[k]===m);
+  const k=win.length>1?win[win.length-1]:win[0];
+  $('rk').textContent=win.length>1?'Sei a metà strada tra due profili':'Il tuo risultato';
+  $('rt').innerHTML=R[k].t;
+  $('mix').innerHTML=c.map((n,j)=>`<div><strong>${n}</strong>risposte ${L[j]}</div>`).join('');
+  $('rbody').innerHTML=win.map(w=>`${win.length>1?`<h3>${R[w].t}</h3>`:''}<p>${R[w].p}</p><h3>Su cosa lavorare</h3><ul>${R[w].l.map(x=>`<li>${x}</li>`).join('')}</ul>`).join('<hr style="border:0;border-top:1px solid var(--line);margin:18px 0">');
+  show('result');
+};
+$('go').onclick=()=>{a=[];i=0;render();show('quiz')};
+$('q').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;a[i]=+b.dataset.j;b.classList.add('sel');
+  setTimeout(()=>{if(i<Q.length-1){i++;render()}else{$('bar').style.width='100%';result()}},260)};
+$('back').onclick=()=>{if(i>0){i--;render()}};
+$('again').onclick=()=>{a=[];i=0;render();show('quiz')};
+['w1','w2','w3'].forEach(id=>{const t=$(id);try{t.value=localStorage.getItem('gua-mc-'+id)||''}catch(e){}
+  t.oninput=()=>{try{localStorage.setItem('gua-mc-'+id,t.value)}catch(e){}}});
+}
+</script>
+</body></html>
