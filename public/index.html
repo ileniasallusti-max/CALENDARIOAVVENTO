@@ -483,7 +483,20 @@ function renderItem(day, it, body) {
   }
 }
 
+// indirizzo vero del file: funziona anche nei browser interni di Gmail e Instagram
+function fileUrl(day, it, dl) {
+  const q = new URLSearchParams({ day, f: it.file.uploadId });
+  if (memberPass) q.set("p", memberPass);
+  if (PREVIEW && adminKey) q.set("k", adminKey);
+  if (dl) q.set("dl", "1");
+  return "/api/pdf?" + q.toString();
+}
+
 async function loadFile(day, it, body) {
+  if (it.type !== "audio") {
+    body.innerHTML = `<div class="btns"><a class="btn" href="${esc(fileUrl(day, it))}">Apri il PDF</a><a class="btn ghost" href="${esc(fileUrl(day, it, true))}">Scarica</a></div>`;
+    return;
+  }
   body.innerHTML = `<div class="loading">Sto scartando la sorpresa…<div class="bar"><i></i></div></div>`;
   const bar = body.querySelector(".bar i");
   try {
